@@ -1,27 +1,20 @@
 pipeline {
-  agent any
-  stages {
-    stage('Checkout') {
-      steps { checkout scm }
+    agent any
+    environment {
+        JAVA_HOME = 'C:/Program Files/Java/jdk-17'
     }
-    stage('Build & Test') {
-      steps {
-        script {
-          if (isUnix()) {
-            sh 'mvn -B clean test'
-            sh 'mvn -B package'
-          } else {
-            bat 'mvn -B clean test'
-            bat 'mvn -B package'
-          }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
         }
-      }
+        stage('Build & Test') {
+            steps {
+                script {
+                    bat 'mvn -B clean test'
+                }
+            }
+        }
     }
-    stage('Archive') {
-      steps {
-        junit 'target/surefire-reports/*.xml'
-        archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-      }
-    }
-  }
 }
